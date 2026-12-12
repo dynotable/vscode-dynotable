@@ -1,15 +1,15 @@
 # DynoTable for VS Code
 
 Write SQL, PartiQL and OpenSearch queries in VS Code. The [DynoTable](https://dynotable.com)
-desktop app serves the language features and runs the queries.
+desktop app provides completion and other language features and runs your queries.
 
 ![DynoTable for VS Code: a SQL JOIN across a DynamoDB table and an OpenSearch index](media/screenshot.png)
 
-- Completion from your real table schemas and index mappings.
-- Diagnostics with quick fixes, hover, the query plan above each statement, formatting, and
-  rename of table aliases.
-- **Run** a statement. The rows show in a results panel.
-- An explorer of the tables and indices of your DynoTable profile.
+- Get completions from your table schemas and index mappings.
+- Check diagnostics, apply quick fixes, inspect query plans above statements, and see details on
+  hover. You can format queries and rename table aliases.
+- Click **Run** to see a statement's rows in the results panel.
+- Browse the tables and indices in your DynoTable profile in the explorer.
 - **Open in DynoTable** opens the app at the statement's table or index.
 
 Full guide: [dynotable.com/docs/editors](https://dynotable.com/docs/editors).
@@ -51,7 +51,7 @@ An OpenSearch query DSL search, in `orders.opensearch`. The first line names the
 2. Go to **Settings → Editor integration**.
 3. Switch on **Editor integration**.
 
-You do this one time. After that, the extension starts DynoTable when it needs the app.
+After setup, the extension starts DynoTable when it needs the app.
 
 ## Query files
 
@@ -84,10 +84,10 @@ Query do this for you. A target name that contains a space cannot be written the
 
 - **New query.** Run **DynoTable: New Query** and choose SQL, PartiQL or OpenSearch. In the
   explorer, click a table or an index, or its New Query button, to open a query for it.
-- **Run.** Click the **Run** lens above a statement, press Cmd+Enter (Ctrl+Enter on Windows and
-  Linux), or run **DynoTable: Run**. Run uses the
-  selection. With no selection, it uses the statement at the cursor, or else the whole file. An
-  OpenSearch query runs the selection or the whole file.
+- Click the **Run** lens above a statement, press Cmd+Enter (Ctrl+Enter on Windows and Linux), or
+  run **DynoTable: Run**. The command runs your selection if you have one. Otherwise, it runs
+  the statement at the cursor or the whole file. In an OpenSearch file, it runs the selection
+  or the whole file.
 - **Results.** One panel shows the rows of the last run in a grid. It shows the total only when
   DynoTable knows it. A run returns up to 500 rows. Click a header to sort. Press Cmd+F (Ctrl+F) to
   find: the cells that match are highlighted, and **Filter rows** hides the other rows. The filter
@@ -102,14 +102,14 @@ Query do this for you. A target name that contains a space cannot be written the
   You can run one statement at a time.
 - **Open in DynoTable.** Click the **Open in DynoTable** lens, or press Cmd+Shift+Enter
   (Ctrl+Shift+Enter) with the cursor in the statement. SQL and PartiQL only.
-- **Explorer.** The DynoTable icon in the activity bar opens it. It shows your DynamoDB tables and,
-  for each OpenSearch target, its indices. **Refresh** reads the lists again.
-- **Pick index.** In an OpenSearch query, run **DynoTable: Pick Index** to write the index line.
-- **Validate against the index.** In an OpenSearch JSON query, this code action asks the index if
-  the query is valid. Nothing runs.
-- **PartiQL writes** do not run from the editor. **Stage in DynoTable** opens the statement's table
-  in the app. The statement stays in the editor.
-- **Open Documentation.** Run **DynoTable: Open Documentation** to open the full guide.
+- Open the explorer with the DynoTable icon in the activity bar. It shows your DynamoDB tables
+  and the indices for each OpenSearch target. **Refresh** reads the lists again.
+- In an OpenSearch query, run **DynoTable: Pick Index** to write the index line.
+- In an OpenSearch JSON query, use **Validate against the index** to check the query without
+  running it.
+- For a PartiQL write, use **Stage in DynoTable** to open the statement's table in the app.
+  The editor keeps the statement open and does not execute it.
+- Run **DynoTable: Open Documentation** to open the full guide.
 
 ## Profiles
 
@@ -119,8 +119,8 @@ A connection uses one DynoTable profile.
 - When it has more, run **DynoTable: Select Profile**. While no profile is selected, a click on the
   status bar also offers it. VS Code keeps your choice for this workspace.
 
-The status bar shows the profile you selected. Click the status bar to see what to do when
-DynoTable is not connected. **DynoTable: Reconnect** connects again.
+The status bar shows the profile you selected. If the connection drops, click the status bar for
+help or run **DynoTable: Reconnect**.
 
 ## DynoTable runs in the background
 
@@ -145,7 +145,7 @@ The extension is free. What runs depends on your DynoTable licence, as in the ap
 - **Free (signed in):** completion, diagnostics, PartiQL `SELECT`, and OpenSearch queries.
 - **Trial or paid:** running SQL statements, as in the SQL Workbench. This includes SQL that
   reads an OpenSearch index and a JOIN across DynamoDB and OpenSearch.
-- **Signed out:** nothing. Sign in to DynoTable.
+- Sign in to DynoTable to use the extension.
 
 See [Activation](https://dynotable.com/docs/activation) for the licence states.
 
@@ -183,9 +183,8 @@ as Claude Code, Codex and Cursor, and for scripts. It only reads, and its output
 - One or more profiles **available to agents**. In DynoTable, switch on **Available to agents** for
   each profile that agents can read. `dynotable-cli` cannot see the other profiles.
 
-An app older than 1.20.0 ignores agent sessions. `dynotable-cli` refuses it with `update-app`, but
-only after the app answered `initialize`, so that app has already signed in to the named profile.
-No data reaches the agent.
+Apps older than 1.20.0 ignore agent sessions. `dynotable-cli` returns `update-app` after the older
+app answers `initialize` and signs in to the named profile. The agent receives no data.
 
 ### Install
 
@@ -278,12 +277,12 @@ Every other `code` comes with a `message` that tells what to do.
 
 ### Audit log
 
-Each `tables`, `indices` and `run` request writes a row in the audit log of the profile in
-DynoTable. The row holds the statement, not the rows that it returned. When DynoTable cannot write
-the row, the request fails and returns no data. `profiles` writes no row.
+Each `tables`, `indices` and `run` request adds an entry to the profile's audit log in DynoTable.
+The entry contains the statement. Returned rows stay out of the audit log. If DynoTable cannot
+write the entry, the request fails and returns no data. `profiles` adds no entry.
 
-`dynotable-cli lsp` writes rows only for the same requests. Its completion, diagnostics and code
-actions write none: they give table, index and field names, never stored values.
+`dynotable-cli lsp` logs the same requests. Completion, diagnostics and code actions return
+table, index and field names. They return no stored values and add no audit entries.
 
 ### Environment variables
 
@@ -345,11 +344,11 @@ stop for the rest of the Claude Code session. Start a new Claude Code session to
 
 ## Other editors: dynotable-lsp
 
-`dynotable-lsp` connects an editor that speaks the Language Server Protocol over stdio to DynoTable.
-It needs DynoTable 1.20.0 or later, with the Editor integration switched on.
-It is the same program as `dynotable-cli`, under a second name. It opens an editor session: it can
-use every profile, and it does not write audit rows. It starts DynoTable with no window when the app
-is not running. Give it to editors only, never to an agent.
+`dynotable-lsp` connects editors to DynoTable through the Language Server Protocol over stdio.
+It requires DynoTable 1.20.0 or later with Editor integration on. It is the same program as
+`dynotable-cli` and opens an editor session with access to every profile. Editor sessions do not
+add audit entries. If the app is closed, the bridge starts it in the background. Use the bridge
+only with editors.
 
 - The language server bridge takes `--profile <id or slug>` and `--no-launch`.
 - With no `--profile`, it uses the `profile` of the editor's `initializationOptions`, then
@@ -359,7 +358,7 @@ is not running. Give it to editors only, never to an agent.
 `dynotable-lsp run --zed` runs one statement and prints its rows as a table. The Zed client's Run
 task uses it. It reads the file from `ZED_FILE` and the line from `ZED_ROW`, and runs the statement
 on that line. It takes no flag. It uses the `profile` of `.dynotable.json` in the current directory,
-else the only profile. Its output is plain text, not JSON. It also opens an editor session.
+else the only profile. It prints plain text and opens an editor session.
 On failure, stderr holds one plain sentence. Exit 0 on success, 1 on a failure, 2 on a bad command
 line, a bad `ZED_FILE` or a bad `.dynotable.json`, and 130 on Ctrl+C. On a terminal, the table has a
 bold header and dim borders. Set `NO_COLOR` to turn colour off. Wide characters, for example CJK,
