@@ -102,7 +102,11 @@ export function createCore(
   const {env, home} = options;
   const platform = options.platform ?? currentPlatform();
   const customUserData = env.DYNOTABLE_USER_DATA_DIR || undefined;
-  const portFile = portFilePath(platform, customUserData ?? userDataDir(platform, env, home));
+  const locate = () => locateApp(fs, {platform, env, home, appPath: env.DYNOTABLE_APP_PATH ?? ''});
+  const portFile = portFilePath(
+    platform,
+    customUserData ?? userDataDir(platform, env, home, locate()?.binary)
+  );
   return new ConnectCore({
     platform,
     home,
@@ -113,7 +117,7 @@ export function createCore(
     readPortFile: () => readPortFile(fs, portFile),
     kill: (pid, signal) => process.kill(pid, signal),
     connect: connectTcp,
-    locateApp: () => locateApp(fs, {platform, env, home, appPath: env.DYNOTABLE_APP_PATH ?? ''}),
+    locateApp: locate,
     spawn: (command, args, spawnOptions) => spawn(command, args, spawnOptions),
     startSession,
     onState: () => {}

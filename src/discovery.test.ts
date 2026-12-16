@@ -36,7 +36,48 @@ describe('userDataDir', () => {
     ['linux', {XDG_CONFIG_HOME: '/cfg'}, '/cfg/DynoTable'],
     ['linux', {}, '/Users/u/.config/DynoTable']
   ] as const)('%s with %o', (platform, env, expected) => {
-    expect(userDataDir(platform, env, '/Users/u')).toBe(expected);
+    expect(userDataDir(platform, env, '/Users/u', undefined)).toBe(expected);
+  });
+});
+
+describe('Linux deb and snap', () => {
+  const env = {XDG_CONFIG_HOME: '/cfg'};
+  const pick = (files: string[], appPath = '') => {
+    const fs = fakeFs(Object.fromEntries(files.map((file) => [file, ''])));
+    const binary = locateApp(fs, {platform: 'linux', env, home: '/home/u', appPath})?.binary;
+    return {binary, userData: userDataDir('linux', env, '/home/u', binary)};
+  };
+  const snap = {
+    binary: '/snap/bin/dynotable',
+    userData: '/home/u/snap/dynotable/current/.config/DynoTable'
+  };
+
+  // A snap app writes its port file below ~/snap; ~/.config would never show one.
+  it('a snap install launches the snap and reads its port file', () => {
+    expect(pick(['/snap/bin/dynotable'])).toEqual(snap);
+  });
+
+  // Launching one install and waiting on the other's port file never connects.
+  it('with both installed, the launch and the port file are the deb', () => {
+    expect(pick(['/usr/bin/dynotable', '/snap/bin/dynotable'])).toEqual({
+      binary: '/usr/bin/dynotable',
+      userData: '/cfg/DynoTable'
+    });
+  });
+
+  it('appPath on the snap reads the snap port file while the deb is installed', () => {
+    expect(pick(['/usr/bin/dynotable', '/snap/bin/dynotable'], '/snap/bin/dynotable')).toEqual(
+      snap
+    );
+  });
+
+  it('appPath on an AppImage reads ~/.config while the snap is installed', () => {
+    expect(
+      pick(['/snap/bin/dynotable', '/opt/DynoTable.AppImage'], '/opt/DynoTable.AppImage')
+    ).toEqual({
+      binary: '/opt/DynoTable.AppImage',
+      userData: '/cfg/DynoTable'
+    });
   });
 });
 

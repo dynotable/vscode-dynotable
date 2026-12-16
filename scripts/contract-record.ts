@@ -16,7 +16,14 @@ import {homedir} from 'node:os';
 import {join} from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {isDeepStrictEqual, parseArgs} from 'node:util';
-import {currentPlatform, portFilePath, readPortFile, userDataDir} from '../src/discovery';
+import {
+  currentPlatform,
+  locateApp,
+  portFilePath,
+  readPortFile,
+  userDataDir
+} from '../src/discovery';
+import {fs as nodeFs} from '../src/node-seams';
 import {METHOD_NOT_FOUND, problem, type PortFile, type ProfileRow} from '../src/protocol';
 import {GUARDS, leaks, readManifest, scrub, strings, type Manifest} from './contract';
 import {Peer, RpcFailure} from '../src/rpc';
@@ -430,7 +437,14 @@ async function main(): Promise<void> {
     userDataDir: values['user-data-dir']
   };
   const platform = currentPlatform();
-  const userData = options.userDataDir ?? userDataDir(platform, process.env, homedir());
+  const userData =
+    options.userDataDir ??
+    userDataDir(
+      platform,
+      process.env,
+      homedir(),
+      locateApp(nodeFs, {platform, env: process.env, home: homedir(), appPath: ''})?.binary
+    );
   const fs = {readFile: (path: string) => readFileSync(path, 'utf8')};
   const file =
     readPortFile(fs, portFilePath(platform, userData)) ??

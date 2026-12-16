@@ -134,7 +134,8 @@ after you close VS Code, and the next VS Code window uses it again.
 - **macOS:** a permission prompt from DynoTable can name Visual Studio Code. This is because VS Code
   started the app.
 - **Linux:** the extension cannot read the app version before it starts the app. An app that is too
-  old opens a window one time. An AppImage install needs `dynotable.appPath`.
+  old opens a window one time. An AppImage install needs `dynotable.appPath`. When the deb and the
+  snap are both installed, the extension uses the deb.
 - If you updated DynoTable but did not restart it, the old app can open a window one time. Restart
   DynoTable.
 
@@ -308,14 +309,15 @@ audit row. Add this rule to your Claude Code settings:
       "Bash(dynotable-lsp:*)",
       "Read(~/Library/Application Support/DynoTable/**)",
       "Read(~/.config/DynoTable/**)",
+      "Read(~/snap/dynotable/**)",
       "Read(~/AppData/Roaming/DynoTable/**)"
     ]
   }
 }
 ```
 
-The three `Read` paths are the DynoTable user data directories on macOS, Linux and Windows. Keep the
-one for your platform.
+The `Read` paths are the DynoTable user data directories on macOS, Linux (deb and snap) and Windows.
+Keep the ones for your platform.
 
 ## Claude Code plugin
 

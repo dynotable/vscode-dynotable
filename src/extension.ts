@@ -103,10 +103,20 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
   const platform = currentPlatform();
   const {testUserDataDir, testAppRoot, minAppVersion} = overrides(mode, process.env);
   const home = homedir();
+  const locate = () =>
+    locateApp(fs, {
+      platform,
+      env: process.env,
+      home,
+      appPath: setting('appPath') ?? '',
+      testAppRoot
+    });
   const portFile = () =>
     portFilePath(
       platform,
-      testUserDataDir || setting('userDataDir') || userDataDir(platform, process.env, home)
+      testUserDataDir ||
+        setting('userDataDir') ||
+        userDataDir(platform, process.env, home, locate()?.binary)
     );
   const seams: Seams = {
     spawn: test ? (refuse('spawn') as typeof spawn) : spawn,
@@ -141,14 +151,7 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     readPortFile: () => readPortFile(fs, portFile()),
     kill: (pid, signal) => process.kill(pid, signal),
     connect: connectTcp,
-    locateApp: () =>
-      locateApp(fs, {
-        platform,
-        env: process.env,
-        home,
-        appPath: setting('appPath') ?? '',
-        testAppRoot
-      }),
+    locateApp: locate,
     // Read at call time, so a test that replaces the seam sees the call.
     spawn: (command, args, options) => seams.spawn(command, args, options),
     startSession: (params) => {
