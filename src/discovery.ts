@@ -39,7 +39,19 @@ export function overrides(mode: ExtensionMode, env: Env): Overrides {
 
 const pathFor = (platform: Platform) => (platform === 'win32' ? win32 : posix);
 
-export function userDataDir(platform: Platform, env: Env, home: string): string {
+const DEB_BINARY = '/usr/bin/dynotable';
+const SNAP_BINARY = '/snap/bin/dynotable';
+
+/**
+ * `binary` is the app that `locateApp` found, so the port file is the one that app writes. A
+ * directory from a second probe can belong to another install and is never written.
+ */
+export function userDataDir(
+  platform: Platform,
+  env: Env,
+  home: string,
+  binary: string | undefined
+): string {
   const path = pathFor(platform);
   switch (platform) {
     case 'darwin':
@@ -47,6 +59,10 @@ export function userDataDir(platform: Platform, env: Env, home: string): string 
     case 'win32':
       return path.join(env.APPDATA || path.join(home, 'AppData', 'Roaming'), 'DynoTable');
     case 'linux':
+      // A snap app gets its own config directory. The host XDG_CONFIG_HOME does not reach it.
+      if (binary === SNAP_BINARY) {
+        return path.join(home, 'snap', 'dynotable', 'current', '.config', 'DynoTable');
+      }
       return path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), 'DynoTable');
   }
 }
@@ -161,8 +177,12 @@ export function locateApp(fs: Fs, input: LocateInput): AppLocation | undefined {
       return squirrelRoot(fs, testAppRoot ?? win32.join(local, 'dynotable'));
     }
     case 'linux': {
-      const binary = testAppRoot ? posix.join(testAppRoot, 'dynotable') : '/usr/bin/dynotable';
-      return fs.isFile(binary) ? {binary} : undefined;
+      // The deb wins when both are installed.
+      const binaries = testAppRoot
+        ? [posix.join(testAppRoot, 'dynotable')]
+        : [DEB_BINARY, SNAP_BINARY];
+      const binary = binaries.find((path) => fs.isFile(path));
+      return binary ? {binary} : undefined;
     }
   }
 }

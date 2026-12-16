@@ -36,7 +36,8 @@ import {
 import {homedir, tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {runTests} from '@vscode/test-electron';
-import {currentPlatform, userDataDir} from '../discovery';
+import {currentPlatform, locateApp, userDataDir} from '../discovery';
+import {fs} from '../node-seams';
 import {onDisplay} from './display';
 import {liveAppPath, stopApps} from './live-app';
 
@@ -58,7 +59,17 @@ function liveUserData(required: string[]): string {
     } catch {}
     return platform === 'linux' ? full : full.toLowerCase();
   };
-  if (canonical(dir) === canonical(userDataDir(platform, process.env, homedir()))) {
+  if (
+    canonical(dir) ===
+    canonical(
+      userDataDir(
+        platform,
+        process.env,
+        homedir(),
+        locateApp(fs, {platform, env: process.env, home: homedir(), appPath: ''})?.binary
+      )
+    )
+  ) {
     throw new Error('DYNOTABLE_LIVE_USER_DATA_DIR is the real DynoTable userData directory.');
   }
   // Another app's directory, for example the one a development build of the app runs on.
