@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 — 2026-12-16
 
-- On Linux, the extension and `dynotable-cli` find a snap install of DynoTable and its port file.
+- On Linux, the extension finds a snap install of DynoTable and its port file. `dynotable-cli` gets
+  the same fix in its next release.
 - `dynotable-cli` 0.1.2 adds a binary for macOS on Intel.
 - The README names the Zed and Sublime Text clients for `dynotable-lsp`.
 - `dynotable-lsp run --zed` runs the statement on one line of a file and prints its rows as a
