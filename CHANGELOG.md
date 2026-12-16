@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `dynotable-cli` 0.1.3 finds a snap install of DynoTable and its port file on Linux.
+
 ## 0.3.1 — 2026-12-16
 
 - On Linux, the extension finds a snap install of DynoTable and its port file. `dynotable-cli` gets
