@@ -3,6 +3,8 @@
 ## Unreleased
 
 - `dynotable-cli` 0.1.3 finds a snap install of DynoTable and its port file on Linux.
+- On Linux, when DynoTable closes a new connection at once, the message now says that the connection
+  ended. Before, it said that DynoTable could not start.
 
 ## 0.3.1 — 2026-12-16
 
