@@ -343,6 +343,7 @@ export class ConnectCore {
       if (this.stopped) return 'stopped';
       const socket = file && this.isLive(file) ? await this.open(file) : 'stale';
       if (socket === 'failed') return 'start-failed';
+      if (socket === 'reset') return 'connection-ended';
       if (socket === 'stopped') return socket;
       if (!file || socket === 'stale') {
         // A dead pid's file never reaches `open()`; its key still must not relaunch on a watcher echo.
@@ -414,14 +415,17 @@ export class ConnectCore {
   }
 
   /** `stale` when the port is closed: a killed app leaves its file behind. */
-  private async open(file: PortFile): Promise<Socket | 'stale' | 'failed' | Stopped> {
+  private async open(file: PortFile): Promise<Socket | 'stale' | 'failed' | 'reset' | Stopped> {
     this.lastKey = keyOf(file);
     let socket: Socket;
     try {
       socket = await this.seams.connect(file.port);
     } catch (error) {
       if (this.stopped) return 'stopped';
-      return (error as NodeJS.ErrnoException).code === 'ECONNREFUSED' ? 'stale' : 'failed';
+      const {code} = error as NodeJS.ErrnoException;
+      // Linux reports a reset right after the accept as a failed connect; macOS connects first.
+      if (code === 'ECONNRESET') return 'reset';
+      return code === 'ECONNREFUSED' ? 'stale' : 'failed';
     }
     // A connect cannot be cancelled, so a socket that arrives after `stop()` is dropped here.
     if (!this.stopped) return socket;
