@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.2 — 2026-12-30
 
 - Security: `dynotable.appPath` and `dynotable.userDataDir` come only from your own user settings. A
   remote window (SSH, WSL, Dev Containers) no longer reads them from the remote settings. They now
