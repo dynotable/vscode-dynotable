@@ -83,12 +83,19 @@ function liveUserData(required: string[]): string {
 /** Launches that differ from the default fixture folder or environment. */
 const LAYOUTS: Record<
   string,
-  {folder?: false; open?: string; workspaceFile?: true; env?: Record<string, string>}
+  {
+    folder?: false;
+    open?: string;
+    /** Opens a workspace file with this one folder. */
+    workspaceFile?: {path: string} | {uri: string};
+    env?: Record<string, string>;
+  }
 > = {
   'no-folder.test.js': {folder: false},
   // A single-folder window that gains a folder enters a workspace, which restarts the extensions.
-  'workspace-folders.test.js': {workspaceFile: true},
-  'remote-files.test.js': {workspaceFile: true},
+  'workspace-folders.test.js': {workspaceFile: {path: 'workspace'}},
+  // Its first folder is on a scheme that the extension does not serve.
+  'remote-files.test.js': {workspaceFile: {uri: 'other-remote://test+host/p'}},
   // An in-scope editor that is already open when the extension activates.
   'restored.test.js': {open: 'restored.partiql'},
   // Above any app version, so the running app is too old.
@@ -181,7 +188,7 @@ async function main(): Promise<void> {
         const opened = layout.open ? [join(workspace, layout.open)] : [];
         const target = layout.workspaceFile ? join(dir, 'fixture.code-workspace') : workspace;
         if (layout.workspaceFile) {
-          writeFileSync(target, JSON.stringify({folders: [{path: 'workspace'}]}));
+          writeFileSync(target, JSON.stringify({folders: [layout.workspaceFile]}));
         }
         for (const path of opened) writeFileSync(path, 'SELECT * FROM "orders"');
         console.log(`\n▶ ${file} on VS Code ${version}`);

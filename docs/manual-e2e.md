@@ -126,6 +126,8 @@ Prepare:
 Check:
 
 - [ ] Open `orders.partiql`. The status bar shows DynoTable, and the Run lens shows. — manual
+- [ ] Run Select Profile in the remote window and choose the profile with the seeded tables. The status
+      bar shows it. Reload the window: the choice stays. — manual
 - [ ] Completion after `FROM ` lists the seeded tables. — manual
 - [ ] Run shows rows in the results panel for `orders.partiql` and for `join.dtsql`. — manual
 - [ ] `plain.sql` shows no lens. Run Attach SQL File: the lens shows, and Run shows rows. The entry is

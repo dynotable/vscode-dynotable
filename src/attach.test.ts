@@ -9,14 +9,9 @@ const base: AttachInput = {
 };
 
 describe('attach', () => {
-  // A backslash in a VS Code glob is not a separator, so the pattern would never match.
-  it('turns Windows backslashes into /', () => {
-    const result = attach({...base, platform: 'win32', folder: 'C:\\w', file: 'C:\\w\\db\\q.sql'});
-    expect(result).toEqual({sqlFiles: ['**/*.dynotable.sql', 'db/q.sql']});
-  });
-
-  // A remote folder (WSL, SSH, a container) on a Windows computer has no drive letter.
-  it('accepts Windows paths with no drive letter', () => {
+  // A backslash in a VS Code glob is not a separator, so the pattern would never match. A remote
+  // folder (WSL, SSH, a container) on a Windows computer has no drive letter.
+  it('turns Windows backslashes into /, with no drive letter', () => {
     const result = attach({
       ...base,
       platform: 'win32',

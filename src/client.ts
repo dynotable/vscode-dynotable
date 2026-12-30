@@ -55,13 +55,14 @@ const sqlFiles = (folder?: vscode.WorkspaceFolder) =>
  */
 export function documentSelector(): Filter[] {
   const selector: Filter[] = [];
-  for (const language of ['partiql', 'opensearch']) {
-    for (const scheme of [...FILE_SCHEMES, 'untitled']) selector.push({language, scheme});
+  for (const scheme of [...FILE_SCHEMES, 'untitled']) {
+    selector.push(
+      {language: 'partiql', scheme},
+      {language: 'opensearch', scheme},
+      {language: 'sql', scheme, pattern: DTSQL}
+    );
   }
   selector.push({language: 'sql', scheme: 'untitled', pattern: UNTITLED_SQL});
-  for (const scheme of [...FILE_SCHEMES, 'untitled']) {
-    selector.push({language: 'sql', scheme, pattern: DTSQL});
-  }
   const folders = vscode.workspace.workspaceFolders ?? [];
   for (const folder of folders) {
     if (!FILE_SCHEMES.includes(folder.uri.scheme)) continue;

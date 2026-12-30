@@ -3,8 +3,9 @@
 ## Unreleased
 
 - The extension serves the files of remote projects in Dev Containers and over SSH. VS Code and
-  DynoTable run on your computer. Export and Save write to the remote project. Tested with VS Code on
-  Linux; macOS and Windows are not verified for this. WSL should work and is not verified.
+  DynoTable run on your computer. With a folder open, Export and Save write to the remote project.
+  Tested with VS Code on Linux; macOS and Windows are not verified for this. WSL should work and is
+  not verified. OpenSearch files in a remote project are not verified.
 - Save on a query from New Query writes it to the first folder of your workspace, or to your home
   directory when no folder is open. Before, VS Code tried to write it to the root of the disk and
   showed an error. In a remote window, open a folder first.

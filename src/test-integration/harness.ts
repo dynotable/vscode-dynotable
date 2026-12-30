@@ -149,9 +149,9 @@ export class MemoryFiles implements vscode.FileSystemProvider {
     return this.uri(path);
   }
 
-  read(path: string): string | undefined {
-    const bytes = this.files.get(path);
-    return bytes && new TextDecoder().decode(bytes);
+  /** Empty for a missing file. */
+  read(path: string): string {
+    return new TextDecoder().decode(this.files.get(path));
   }
 
   stat(uri: vscode.Uri): vscode.FileStat {

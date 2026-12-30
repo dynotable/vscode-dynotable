@@ -179,18 +179,20 @@ Flatpak install of VS Code is not supported.
 ### Remote projects
 
 The extension serves the files of a remote project when VS Code and DynoTable run on the same
-computer. Do not install DynoTable in the container or on the SSH host.
+computer. This needs version 0.4.0 or later of the extension. Do not install DynoTable in the
+container or on the SSH host.
 
-| Remote project          | Status                                                                  |
-| ----------------------- | ----------------------------------------------------------------------- |
-| Dev Containers          | Tested with VS Code on Linux. Not verified on macOS and Windows.        |
-| SSH                     | Tested with VS Code on Linux, to a Linux host. Others are not verified. |
-| WSL                     | Should work. Not verified.                                              |
-| Codespaces in a browser | Not supported.                                                          |
+| Remote project                                | Status                                                                  |
+| --------------------------------------------- | ----------------------------------------------------------------------- |
+| Dev Containers                                | Tested with VS Code on Linux. Not verified on macOS and Windows.        |
+| SSH                                           | Tested with VS Code on Linux, to a Linux host. Others are not verified. |
+| WSL                                           | Should work. Not verified.                                              |
+| Codespaces in desktop VS Code, Remote Tunnels | Not verified.                                                           |
+| Codespaces in a browser                       | Not supported.                                                          |
 
-- Install the extension on your computer. When `devcontainer.json` lists it, VS Code installs it in
-  the container and disables it there. Open the Extensions view and click **Install Locally**.
-- Export and Save write the file to the remote project.
+- Install the extension on your computer. If only `devcontainer.json` lists it, VS Code installs it in
+  the container and disables it there. Then open the Extensions view and click **Install Locally**.
+- With a folder open, Export and Save write the file to the remote project.
 - OpenSearch files in a remote project are not verified yet.
 
 ## Command line: dynotable-cli
