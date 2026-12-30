@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `dynotable-cli` 0.1.4 gives a clear message on Linux when DynoTable closes a new connection at once.
+  Before, it said that DynoTable could not start.
+- `dynotable-cli` 0.1.4: the summary line of `dynotable-lsp run --zed` shows "estimated values" when
+  OpenSearch estimates a distinct count or a percentile. This needs DynoTable 1.27.0 or later.
+
 ## 0.4.0 — 2026-12-30
 
 - The extension serves the files of remote projects in Dev Containers and over SSH. VS Code and
