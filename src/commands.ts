@@ -1,3 +1,4 @@
+import {homedir} from 'node:os';
 import * as vscode from 'vscode';
 import {
   CodeLensRequest,
@@ -291,12 +292,40 @@ export async function pickIndex(deps: CommandDeps): Promise<void> {
   await vscode.workspace.applyEdit(edit);
 }
 
-/** Opens `Query-<n>` with the first `n` no open document uses. */
+/** The folder of a new query: the first workspace folder that is on a disk, else the home directory. */
+function queryFolder(): vscode.Uri | undefined {
+  const folder = vscode.workspace.workspaceFolders?.find(({uri}) =>
+    ['file', 'vscode-remote'].includes(uri.scheme)
+  );
+  if (folder) return folder.uri;
+  // The home directory of the remote computer is not known here.
+  return vscode.env.remoteName ? undefined : vscode.Uri.file(homedir());
+}
+
+/**
+ * Opens `Query-<n>` with the first `n` that no open document and no file uses. VS Code saves an
+ * untitled document with a name to that path without a dialog, and a name alone means the root of
+ * the disk: so the name gets a folder.
+ */
 async function openQuery({language, text}: Query): Promise<void> {
   const open = new Set(vscode.workspace.textDocuments.map((document) => document.uri.toString()));
-  const uriOf = (n: number) => vscode.Uri.parse(`untitled:Query-${n}${SUFFIXES[language]}`);
+  const folder = queryFolder();
+  const uriOf = (n: number) => {
+    const name = `Query-${n}${SUFFIXES[language]}`;
+    return folder
+      ? vscode.Uri.joinPath(folder, name).with({scheme: 'untitled'})
+      : vscode.Uri.parse(`untitled:${name}`);
+  };
+  const isTaken = async (uri: vscode.Uri) => {
+    if (open.has(uri.toString())) return true;
+    if (!folder) return false;
+    return vscode.workspace.fs.stat(uri.with({scheme: folder.scheme})).then(
+      () => true,
+      () => false
+    );
+  };
   let n = 1;
-  while (open.has(uriOf(n).toString())) n++;
+  while (await isTaken(uriOf(n))) n++;
   const document = await vscode.workspace.openTextDocument(uriOf(n));
   const edit = new vscode.WorkspaceEdit();
   edit.insert(document.uri, new vscode.Position(0, 0), text);

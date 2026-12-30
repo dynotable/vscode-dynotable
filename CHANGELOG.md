@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Save on a query from New Query writes it to your project folder, or to your home directory when no
+  folder is open. Before, VS Code tried to write it to the root of the disk and showed an error.
+
 ## 0.3.2 — 2026-12-30
 
 - Security: `dynotable.appPath` and `dynotable.userDataDir` come only from your own user settings. A
