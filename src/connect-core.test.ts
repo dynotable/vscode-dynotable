@@ -346,8 +346,14 @@ describe('launcher', () => {
       'start-failed',
       {file: FRESH, answer: () => ({kind: 'refused'}) as const}
     ],
+    // Linux reports a reset right after the accept this way.
     [
-      'a connect error other than ECONNREFUSED',
+      'a connect reset',
+      'connection-ended',
+      {file: FRESH, connect: async () => throws('ECONNRESET')()}
+    ],
+    [
+      'any other connect error',
       'start-failed',
       {file: FRESH, connect: async () => throws('EACCES')()}
     ],
