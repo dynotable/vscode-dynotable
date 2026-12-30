@@ -41,7 +41,8 @@ An OpenSearch query DSL search, in `orders.opensearch`. The first line names the
 
 ## Requirements
 
-- The DynoTable desktop app, version 1.19.0 or later, installed on the same computer.
+- The DynoTable desktop app, version 1.19.0 or later, installed on the same computer as VS Code. For
+  a project in a container or on an SSH host, see [Remote projects](#remote-projects).
 - The Editor integration switched on in the app. **It is off by default.**
 - VS Code 1.91 or later, in a trusted workspace.
 
@@ -85,6 +86,7 @@ Query do this for you. A target name that contains a space cannot be written the
 - **New query.** Run **DynoTable: New Query** and choose SQL, PartiQL or OpenSearch. In the
   explorer, click a table or an index, or its New Query button, to open a query for it. Save writes
   the query to the first folder of your workspace, or to your home directory when no folder is open.
+  In a remote window, open a folder first.
 - Click the **Run** lens above a statement, press Cmd+Enter (Ctrl+Enter on Windows and Linux), or
   run **DynoTable: Run**. The command runs your selection if you have one. Otherwise, it runs
   the statement at the cursor or the whole file. In an OpenSearch file, it runs the selection
@@ -118,7 +120,8 @@ A connection uses one DynoTable profile.
 
 - When DynoTable has one profile, the extension uses it.
 - When it has more, run **DynoTable: Select Profile**. While no profile is selected, a click on the
-  status bar also offers it. VS Code keeps your choice for this workspace.
+  status bar also offers it. VS Code keeps your choice for this workspace. When you reopen a local
+  project in a container, VS Code sees a new workspace: select the profile again there, one time.
 
 The status bar shows the profile you selected. If the connection drops, click the status bar for
 help or run **DynoTable: Reconnect**.
@@ -169,11 +172,25 @@ connection token from the app's port file and does not store it.
 
 ## Platforms
 
-Tested on macOS. Windows and Linux are not verified yet. A Flatpak install of VS Code is not
-supported.
+Tested on macOS. On Linux, only remote projects are tested, on Ubuntu 26.04 (x64). There, starting
+DynoTable from VS Code and **Open in DynoTable** are not verified yet. Windows is not verified yet. A
+Flatpak install of VS Code is not supported.
 
-Remote workspaces (SSH, WSL, Dev Containers) are not supported. DynoTable serves only files on this
-computer and new untitled queries.
+### Remote projects
+
+The extension serves the files of a remote project when VS Code and DynoTable run on the same
+computer. Do not install DynoTable in the container or on the SSH host.
+
+| Remote project          | Status                                                                  |
+| ----------------------- | ----------------------------------------------------------------------- |
+| Dev Containers          | Tested with VS Code on Linux. Not verified on macOS and Windows.        |
+| SSH                     | Tested with VS Code on Linux, to a Linux host. Others are not verified. |
+| WSL                     | Should work. Not verified.                                              |
+| Codespaces in a browser | Not supported.                                                          |
+
+- Install the extension on your computer. When `devcontainer.json` lists it, VS Code installs it in
+  the container and disables it there. Open the Extensions view and click **Install Locally**.
+- Export and Save write the file to the remote project.
 
 ## Command line: dynotable-cli
 
