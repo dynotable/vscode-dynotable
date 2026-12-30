@@ -191,6 +191,7 @@ computer. Do not install DynoTable in the container or on the SSH host.
 - Install the extension on your computer. When `devcontainer.json` lists it, VS Code installs it in
   the container and disables it there. Open the Extensions view and click **Install Locally**.
 - Export and Save write the file to the remote project.
+- OpenSearch files in a remote project are not verified yet.
 
 ## Command line: dynotable-cli
 
