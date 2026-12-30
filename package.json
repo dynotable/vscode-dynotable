@@ -124,13 +124,15 @@
         "dynotable.userDataDir": {
           "type": "string",
           "default": "",
-          "scope": "machine",
+          "scope": "application",
+          "ignoreSync": true,
           "markdownDescription": "The DynoTable user data directory. Set it only when the app runs with a custom one. When it is set, the extension does not start the app."
         },
         "dynotable.appPath": {
           "type": "string",
           "default": "",
-          "scope": "machine",
+          "scope": "application",
+          "ignoreSync": true,
           "markdownDescription": "The path of the DynoTable app. Leave it empty to use the standard install location."
         }
       }

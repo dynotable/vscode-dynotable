@@ -27,12 +27,16 @@ describe('manifest', () => {
     expect(paths.filter((path) => !existsSync(resolve(root, path)))).toEqual([]);
   });
 
-  // A workspace must not point the extension at another app binary or another port file.
-  it('both path settings are machine-scoped', () => {
-    const properties = manifest.contributes.configuration.properties;
-    expect(properties['dynotable.userDataDir'].scope).toBe('machine');
-    expect(properties['dynotable.appPath'].scope).toBe('machine');
-  });
+  // `machine` also reads the settings of a remote (container, SSH host), which could then choose the
+  // program that starts on the user's computer. `application` syncs, but a path is for one computer.
+  it.each(['dynotable.userDataDir', 'dynotable.appPath'])(
+    '%s comes only from the user settings of this computer',
+    (name) => {
+      const setting = manifest.contributes.configuration.properties[name];
+      expect(setting.scope).toBe('application');
+      expect(setting.ignoreSync).toBe(true);
+    }
+  );
 
   // An untrusted folder must not start or reach the app.
   it('does not run in untrusted workspaces', () => {

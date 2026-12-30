@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Security: `dynotable.appPath` and `dynotable.userDataDir` come only from your own user settings. A
+  remote window (SSH, WSL, Dev Containers) no longer reads them from the remote settings. They now
+  apply to all VS Code profiles: if you set one in a profile other than Default, set it again.
 - `dynotable-cli` 0.1.3 finds a snap install of DynoTable and its port file on Linux.
 
 ## 0.3.1 — 2026-12-16
