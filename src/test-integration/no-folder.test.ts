@@ -4,7 +4,7 @@ import {homedir} from 'node:os';
 import {join} from 'node:path';
 import {after, before, describe, it} from 'mocha';
 import * as vscode from 'vscode';
-import {fakeServer, harnessEnv, quickPicks, waitFor} from './harness';
+import {fakeServer, harnessEnv, MemoryFiles, quickPicks, waitFor} from './harness';
 
 // The launcher opens this file's window with no folder.
 describe('no folder', () => {
@@ -17,6 +17,12 @@ describe('no folder', () => {
     writeFileSync(path, 'SELECT * FROM "orders"');
     const document = await vscode.workspace.openTextDocument(vscode.Uri.file(path));
     await waitFor('didOpen', () => fake.opened(document.uri.toString()));
+  });
+
+  it('a *.dynotable.sql file of a remote computer gets didOpen', async () => {
+    const uri = new MemoryFiles('vscode-remote').write('/p/query.dynotable.sql', 'SELECT 1');
+    await vscode.workspace.openTextDocument(uri);
+    await waitFor('didOpen', () => fake.opened(uri.toString()));
   });
 
   // Not saved here: on a developer's computer, this is their own home directory.

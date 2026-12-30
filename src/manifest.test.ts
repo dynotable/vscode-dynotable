@@ -38,6 +38,11 @@ describe('manifest', () => {
     }
   );
 
+  // Any other kind lets VS Code run the extension on the remote computer, where there is no app.
+  it('runs on the computer of the user in a remote window', () => {
+    expect(manifest.extensionKind).toEqual(['ui']);
+  });
+
   // An untrusted folder must not start or reach the app.
   it('does not run in untrusted workspaces', () => {
     expect(manifest.capabilities.untrustedWorkspaces.supported).toBe(false);

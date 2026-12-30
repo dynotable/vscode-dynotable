@@ -25,7 +25,8 @@ Record:
 - VS Code version: \_\_\_\_
 - OS: \_\_\_\_
 
-Windows and Linux are not verified. Say so in the release notes until someone runs this list there.
+Windows is not verified. On Linux, only [Remote projects](#remote-projects) is verified. Say so in the
+release notes until someone runs this list there.
 
 ## Setup
 
@@ -105,6 +106,36 @@ So a person checks these in VS Code.
       moves. Neither drag sorts. — manual
 - [ ] In a pinned column, the arrow keys scroll the grid only vertically. — manual
 - [ ] Export writes the file in the format that you pick. — manual
+
+## Remote projects
+
+VS Code and DynoTable run on this computer. The project is on the remote side. Do this section two
+times: in a Dev Container and over SSH. No test covers a real remote window, so a person checks these.
+
+Prepare:
+
+- Install the packaged extension with a version that is not published, so that no Marketplace build
+  replaces it.
+- Put an `orders.partiql`, a `join.dtsql` and a `plain.sql` file in the project. Each holds one
+  `SELECT` on the seeded tables.
+- Dev Container: put the project in a Docker volume (`workspaceMount`). A folder of this computer shows
+  the saved files on both sides, so it proves nothing.
+- SSH: use a host with its own file system and its own loopback address. A container that runs an SSH
+  server is enough. SSH to `localhost` is not.
+
+Check:
+
+- [ ] Open `orders.partiql`. The status bar shows DynoTable, and the Run lens shows. — manual
+- [ ] Run Select Profile in the remote window and choose the profile with the seeded tables. The status
+      bar shows it. Reload the window: the choice stays. — manual
+- [ ] Completion after `FROM ` lists the seeded tables. — manual
+- [ ] Run shows rows in the results panel for `orders.partiql` and for `join.dtsql`. — manual
+- [ ] `plain.sql` shows no lens. Run Attach SQL File: the lens shows, and Run shows rows. The entry is
+      in `.vscode/settings.json` on the remote side. — manual
+- [ ] Export opens the dialog in the remote project folder. The file is on the remote side and not on
+      this computer. — manual
+- [ ] New Query, then Save: no dialog shows. The file is in the remote project folder and not on this
+      computer. — manual
 
 ## Failure paths
 
