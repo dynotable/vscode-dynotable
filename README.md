@@ -84,7 +84,7 @@ Query do this for you. A target name that contains a space cannot be written the
 
 - **New query.** Run **DynoTable: New Query** and choose SQL, PartiQL or OpenSearch. In the
   explorer, click a table or an index, or its New Query button, to open a query for it. Save writes
-  the query to your project folder.
+  the query to the first folder of your workspace, or to your home directory when no folder is open.
 - Click the **Run** lens above a statement, press Cmd+Enter (Ctrl+Enter on Windows and Linux), or
   run **DynoTable: Run**. The command runs your selection if you have one. Otherwise, it runs
   the statement at the cursor or the whole file. In an OpenSearch file, it runs the selection

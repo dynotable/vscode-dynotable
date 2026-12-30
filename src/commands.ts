@@ -292,7 +292,10 @@ export async function pickIndex(deps: CommandDeps): Promise<void> {
   await vscode.workspace.applyEdit(edit);
 }
 
-/** The folder of a new query: the first workspace folder that is on a disk, else the home directory. */
+/**
+ * The folder of a new query: the first workspace folder that is on a disk, else the home directory.
+ * `undefined` in a remote window with no such folder.
+ */
 function queryFolder(): vscode.Uri | undefined {
   const folder = vscode.workspace.workspaceFolders?.find(({uri}) =>
     ['file', 'vscode-remote'].includes(uri.scheme)

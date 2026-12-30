@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- Save on a query from New Query writes it to your project folder, or to your home directory when no
-  folder is open. Before, VS Code tried to write it to the root of the disk and showed an error.
+- Save on a query from New Query writes it to the first folder of your workspace, or to your home
+  directory when no folder is open. Before, VS Code tried to write it to the root of the disk and
+  showed an error. Remote workspaces are still not supported.
 
 ## 0.3.2 — 2026-12-30
 
