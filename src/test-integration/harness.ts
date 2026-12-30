@@ -131,6 +131,63 @@ export async function show(name: string, text: string): Promise<vscode.TextEdito
   return vscode.window.showTextDocument(document, vscode.ViewColumn.One);
 }
 
+/** The files of one URI scheme, held in memory by path. A folder exists while it holds a file. */
+export class MemoryFiles implements vscode.FileSystemProvider {
+  private readonly files = new Map<string, Uint8Array>();
+  readonly onDidChangeFile = new vscode.EventEmitter<vscode.FileChangeEvent[]>().event;
+
+  constructor(private readonly scheme: string) {
+    vscode.workspace.registerFileSystemProvider(scheme, this);
+  }
+
+  uri(path: string): vscode.Uri {
+    return vscode.Uri.from({scheme: this.scheme, authority: 'test+host', path});
+  }
+
+  write(path: string, text: string): vscode.Uri {
+    this.files.set(path, new TextEncoder().encode(text));
+    return this.uri(path);
+  }
+
+  read(path: string): string | undefined {
+    const bytes = this.files.get(path);
+    return bytes && new TextDecoder().decode(bytes);
+  }
+
+  stat(uri: vscode.Uri): vscode.FileStat {
+    const file = this.files.get(uri.path);
+    if (file) return {type: vscode.FileType.File, ctime: 0, mtime: 0, size: file.length};
+    if ([...this.files.keys()].some((path) => path.startsWith(`${uri.path}/`))) {
+      return {type: vscode.FileType.Directory, ctime: 0, mtime: 0, size: 0};
+    }
+    throw vscode.FileSystemError.FileNotFound(uri);
+  }
+
+  readFile(uri: vscode.Uri): Uint8Array {
+    const file = this.files.get(uri.path);
+    if (!file) throw vscode.FileSystemError.FileNotFound(uri);
+    return file;
+  }
+
+  writeFile(uri: vscode.Uri, content: Uint8Array): void {
+    this.files.set(uri.path, content);
+  }
+
+  watch(): vscode.Disposable {
+    return new vscode.Disposable(() => {});
+  }
+
+  readDirectory(): Array<[string, vscode.FileType]> {
+    return [];
+  }
+
+  createDirectory(): void {}
+
+  delete(): void {}
+
+  rename(): void {}
+}
+
 export async function waitFor(
   what: string,
   condition: () => boolean | Promise<boolean>,

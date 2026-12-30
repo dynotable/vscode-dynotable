@@ -88,6 +88,7 @@ const LAYOUTS: Record<
   'no-folder.test.js': {folder: false},
   // A single-folder window that gains a folder enters a workspace, which restarts the extensions.
   'workspace-folders.test.js': {workspaceFile: true},
+  'remote-files.test.js': {workspaceFile: true},
   // An in-scope editor that is already open when the extension activates.
   'restored.test.js': {open: 'restored.partiql'},
   // Above any app version, so the running app is too old.

@@ -7,7 +7,7 @@ import {
   type LanguageClient
 } from 'vscode-languageclient/node';
 import {attach} from './attach';
-import {LIST_INDICES, unreadable} from './client';
+import {FILE_SCHEMES, LIST_INDICES, unreadable} from './client';
 import type {ConnectCore} from './connect-core';
 import {applyPin, directiveLine, pinFor} from './directive';
 import type {Platform} from './discovery';
@@ -216,7 +216,7 @@ export async function newQuery(node: Node | undefined): Promise<void> {
 /** `dynotable.attachSqlFile`: adds the active SQL file to its folder's `dynotable.sqlFiles`. */
 export async function attachSqlFile(deps: CommandDeps): Promise<void> {
   const document = vscode.window.activeTextEditor?.document;
-  if (document?.uri.scheme !== 'file' || document.languageId !== 'sql') {
+  if (!document || !FILE_SCHEMES.includes(document.uri.scheme) || document.languageId !== 'sql') {
     void vscode.window.showInformationMessage('Open a SQL file to attach it to DynoTable.');
     return;
   }
@@ -298,7 +298,7 @@ export async function pickIndex(deps: CommandDeps): Promise<void> {
  */
 function queryFolder(): vscode.Uri | undefined {
   const folder = vscode.workspace.workspaceFolders?.find(({uri}) =>
-    ['file', 'vscode-remote'].includes(uri.scheme)
+    FILE_SCHEMES.includes(uri.scheme)
   );
   if (folder) return folder.uri;
   // The home directory of the remote computer is not known here.

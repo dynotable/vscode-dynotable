@@ -15,6 +15,17 @@ describe('attach', () => {
     expect(result).toEqual({sqlFiles: ['**/*.dynotable.sql', 'db/q.sql']});
   });
 
+  // A remote folder (WSL, SSH, a container) on a Windows computer has no drive letter.
+  it('accepts Windows paths with no drive letter', () => {
+    const result = attach({
+      ...base,
+      platform: 'win32',
+      folder: '\\workspaces\\p',
+      file: '\\workspaces\\p\\db\\q.sql'
+    });
+    expect(result).toEqual({sqlFiles: ['**/*.dynotable.sql', 'db/q.sql']});
+  });
+
   // Unescaped, `[prod]` is a character class and `{a}` a brace group: neither matches the file.
   it.each([
     ['[prod].sql', '[[]prod[]].sql'],

@@ -25,9 +25,15 @@ import {RUN_STATEMENT} from './refusals';
 /** Also the settings prefix the library reads `trace.server` from. */
 const CLIENT_ID = 'dynotable';
 
+/**
+ * The schemes of saved files that DynoTable serves: local files, and the files of a remote window
+ * (Dev Containers, SSH, WSL).
+ */
+export const FILE_SCHEMES: readonly string[] = ['file', 'vscode-remote'];
+
 /** Untitled SQL is DynoTable's only under this name or `.dtsql`. */
 const UNTITLED_SQL = '**/*.dynotable.sql';
-/** DynoTable's own SQL extension: it attaches in both schemes, inside a folder or not. */
+/** DynoTable's own SQL extension: it attaches saved or untitled, inside a folder or not. */
 const DTSQL = '**/*.dtsql';
 
 /** A protocol document filter. A relative pattern's `baseUri` is a string: see `toVscode`. */
@@ -50,25 +56,27 @@ const sqlFiles = (folder?: vscode.WorkspaceFolder) =>
 export function documentSelector(): Filter[] {
   const selector: Filter[] = [];
   for (const language of ['partiql', 'opensearch']) {
-    for (const scheme of ['file', 'untitled']) selector.push({language, scheme});
+    for (const scheme of [...FILE_SCHEMES, 'untitled']) selector.push({language, scheme});
   }
   selector.push({language: 'sql', scheme: 'untitled', pattern: UNTITLED_SQL});
-  for (const scheme of ['file', 'untitled']) {
+  for (const scheme of [...FILE_SCHEMES, 'untitled']) {
     selector.push({language: 'sql', scheme, pattern: DTSQL});
   }
   const folders = vscode.workspace.workspaceFolders ?? [];
   for (const folder of folders) {
+    if (!FILE_SCHEMES.includes(folder.uri.scheme)) continue;
     for (const pattern of sqlFiles(folder)) {
       selector.push({
         language: 'sql',
-        scheme: 'file',
+        scheme: folder.uri.scheme,
         pattern: {baseUri: folder.uri.toString(), pattern}
       });
     }
   }
   if (folders.length === 0) {
     for (const pattern of sqlFiles()) {
-      if (pattern.startsWith('**/')) selector.push({language: 'sql', scheme: 'file', pattern});
+      if (!pattern.startsWith('**/')) continue;
+      for (const scheme of FILE_SCHEMES) selector.push({language: 'sql', scheme, pattern});
     }
   }
   return selector;
