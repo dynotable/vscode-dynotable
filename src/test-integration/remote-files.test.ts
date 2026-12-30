@@ -1,7 +1,16 @@
 import {strict as assert} from 'node:assert';
 import {after, before, describe, it} from 'mocha';
 import * as vscode from 'vscode';
-import {api, fakeServer, MemoryFiles, quickPicks, saveDialogs, toasts, waitFor} from './harness';
+import {
+  addFolder,
+  api,
+  fakeServer,
+  MemoryFiles,
+  quickPicks,
+  saveDialogs,
+  toasts,
+  waitFor
+} from './harness';
 
 /** The launcher opens this file's window on a workspace file with the `other-remote` folder only. */
 describe('remote files', () => {
@@ -12,9 +21,7 @@ describe('remote files', () => {
 
   before(async () => {
     // The folder comes before the server: no session with an earlier selector receives a file.
-    const changed = new Promise((resolve) => vscode.workspace.onDidChangeWorkspaceFolders(resolve));
-    assert.ok(vscode.workspace.updateWorkspaceFolders(1, 0, {uri: remote.uri('/p')}));
-    await changed;
+    await addFolder(remote.uri('/p'));
     await fake.start();
   });
   after(() => fake.stop());

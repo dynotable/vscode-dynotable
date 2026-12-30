@@ -3,7 +3,7 @@ import {mkdirSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {after, before, describe, it} from 'mocha';
 import * as vscode from 'vscode';
-import {fakeServer, harnessEnv, toasts, waitFor, waitForStatus} from './harness';
+import {addFolder, fakeServer, harnessEnv, toasts, waitFor, waitForStatus} from './harness';
 
 async function write(path: string, text: string): Promise<vscode.Uri> {
   mkdirSync(join(path, '..'), {recursive: true});
@@ -32,9 +32,7 @@ describe('workspace folders', () => {
     const replaced = await write(join(second, 'query.dynotable.sql'), 'SELECT 1');
     const elsewhere = await write(join(dir, 'workspace', 'attached.sql'), 'SELECT 1');
     const attached = await write(join(second, 'attached.sql'), 'SELECT 1');
-    const changed = new Promise((resolve) => vscode.workspace.onDidChangeWorkspaceFolders(resolve));
-    assert.ok(vscode.workspace.updateWorkspaceFolders(1, 0, {uri: vscode.Uri.file(second)}));
-    await changed;
+    await addFolder(vscode.Uri.file(second));
     await vscode.workspace.openTextDocument(replaced);
     await vscode.workspace.openTextDocument(elsewhere);
     await vscode.workspace.openTextDocument(attached);

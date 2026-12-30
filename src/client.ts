@@ -48,8 +48,8 @@ const sqlFiles = (folder?: vscode.WorkspaceFolder) =>
 
 /**
  * `sql` attaches through `.dtsql`, `dynotable.sqlFiles` and untitled `*.dynotable.sql`. Each folder's
- * own `sqlFiles` decides what attaches in that folder, as patterns relative to it. With no folder
- * open, the entries that begin with `**\/` match the absolute path. In a window with folders, a
+ * own `sqlFiles` decides what attaches in that folder, as patterns relative to it. A folder on a
+ * scheme outside `FILE_SCHEMES` attaches nothing through `sqlFiles`. With no folder open, the entries that begin with `**\/` match the absolute path. In a window with folders, a
  * `sqlFiles` match outside every folder does not attach: a string pattern would also match inside
  * the folders.
  */

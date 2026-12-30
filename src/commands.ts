@@ -293,8 +293,8 @@ export async function pickIndex(deps: CommandDeps): Promise<void> {
 }
 
 /**
- * The folder of a new query: the first workspace folder that is on a disk, else the home directory.
- * `undefined` in a remote window with no such folder.
+ * The folder of a new query: the first workspace folder with a scheme that DynoTable serves, else the
+ * home directory. `undefined` in a remote window with no such folder.
  */
 function queryFolder(): vscode.Uri | undefined {
   const folder = vscode.workspace.workspaceFolders?.find(({uri}) =>

@@ -125,6 +125,13 @@ export {sleep};
 
 export const workspace = join(harnessEnv('DYNOTABLE_HARNESS_DIR'), 'workspace');
 
+/** Adds a second workspace folder. The first one stays, so the window does not restart. */
+export async function addFolder(uri: vscode.Uri): Promise<void> {
+  const changed = new Promise((resolve) => vscode.workspace.onDidChangeWorkspaceFolders(resolve));
+  assert.ok(vscode.workspace.updateWorkspaceFolders(1, 0, {uri}));
+  await changed;
+}
+
 export async function show(name: string, text: string): Promise<vscode.TextEditor> {
   writeFileSync(join(workspace, name), text);
   const document = await vscode.workspace.openTextDocument(join(workspace, name));
