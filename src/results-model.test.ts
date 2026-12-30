@@ -53,6 +53,13 @@ describe('summary', () => {
       )
     ).toBe('3 rows · limited to 3 rows, total unknown · 150 items scanned · 207 ms');
   });
+
+  // OpenSearch estimates a distinct count or a percentile, also in a result the app calls `exact`.
+  it('labels a result that holds estimated values', () => {
+    expect(
+      summary(result({returnedRows: 1, exactness: 'exact', estimates: ['distinct-count']}))
+    ).toBe('1 row · estimated values · 5 ms');
+  });
 });
 
 describe('cells', () => {

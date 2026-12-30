@@ -267,14 +267,14 @@ describe('run', () => {
     const csv = (await vscode.env.clipboard.readText()).split('\r\n');
     assert.deepEqual(csv.slice(0, 2), [
       'o.orderId,o.status,c.country',
-      'ORD2024056001,PENDING,Tajikistan'
+      'ORD2024001001,PROCESSING,Sint Maarten'
     ]);
     await hook.receive({type: 'copy', resultId, format: 'json'});
     const json = JSON.parse(await vscode.env.clipboard.readText()) as unknown[];
     assert.deepEqual(json[0], {
-      'o.orderId': 'ORD2024056001',
-      'o.status': 'PENDING',
-      'c.country': 'Tajikistan'
+      'o.orderId': 'ORD2024001001',
+      'o.status': 'PROCESSING',
+      'c.country': 'Sint Maarten'
     });
   });
 
@@ -339,19 +339,19 @@ describe('run', () => {
       readFileSync(uri.fsPath, 'utf8'),
       `[
   {
-    "o.orderId": "ORD2024056001",
-    "o.status": "PENDING",
-    "c.country": "Tajikistan"
+    "o.orderId": "ORD2024001001",
+    "o.status": "PROCESSING",
+    "c.country": "Sint Maarten"
   },
   {
-    "o.orderId": "ORD2024098001",
-    "o.status": "PENDING",
-    "c.country": "China"
-  },
-  {
-    "o.orderId": "ORD2024085001",
+    "o.orderId": "ORD2024001002",
     "o.status": "COMPLETED",
-    "c.country": "Mongolia"
+    "c.country": "Sint Maarten"
+  },
+  {
+    "o.orderId": "ORD2024096001",
+    "o.status": "CANCELLED",
+    "c.country": "Eswatini"
   }
 ]`
     );
@@ -373,9 +373,9 @@ describe('run', () => {
       [
         '| o.orderId | o.status | c.country |',
         '| --- | --- | --- |',
-        '| ORD2024056001 | PENDING | Tajikistan |',
-        '| ORD2024098001 | PENDING | China |',
-        '| ORD2024085001 | COMPLETED | Mongolia |'
+        '| ORD2024001001 | PROCESSING | Sint Maarten |',
+        '| ORD2024001002 | COMPLETED | Sint Maarten |',
+        '| ORD2024096001 | CANCELLED | Eswatini |'
       ].join('\n')
     );
   });

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-30
 
 - The extension serves the files of remote projects in Dev Containers and over SSH. VS Code and
   DynoTable run on your computer. With a folder open, Export and Save write to the remote project.
@@ -9,6 +9,8 @@
 - Save on a query from New Query writes it to the first folder of your workspace, or to your home
   directory when no folder is open. Before, VS Code tried to write it to the root of the disk and
   showed an error. In a remote window, open a folder first.
+- DynoTable Results shows "estimated values" when OpenSearch estimates a distinct count or a
+  percentile. This needs DynoTable 1.27.0 or later.
 
 ## 0.3.2 — 2026-12-30
 

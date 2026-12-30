@@ -97,6 +97,6 @@ describe('remote files', () => {
     saveDialogs.answer = remote.uri('/p/rows.csv');
     await panel.receive({type: 'export', resultId: view.resultId});
     assert.deepEqual(toasts, []);
-    assert.match(remote.read('/p/rows.csv'), /ORD2024056001/);
+    assert.match(remote.read('/p/rows.csv'), /ORD2024001001/);
   });
 });

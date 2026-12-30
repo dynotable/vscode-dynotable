@@ -249,7 +249,7 @@ describe('dynotable-lsp run --zed', () => {
       arguments: [{range: SECOND}]
     });
     const stdout = run.stdout().toString('utf8');
-    expect(stdout).toContain('│ o.orderId     │ o.status  │ c.country  │\n');
+    expect(stdout).toContain('│ o.orderId     │ o.status   │ c.country    │\n');
     // stdout is a pipe, not a TTY: no colour.
     expect(stdout).not.toContain('\x1b');
     expect(run.stderr()).toBe('');

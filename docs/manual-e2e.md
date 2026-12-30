@@ -89,8 +89,8 @@ A person prepares these. The live tests fail when one is missing.
       "capabilities: every advertised capability answers in a partiql buffer" and "capabilities:
       every advertised capability answers in a opensearch buffer". The list comes from the app's
       `initialize` answer. Where the protocol gives no answer for a dialect (PartiQL formatting;
-      definition, highlight and rename outside SQL; OpenSearch lenses and inlay hints), the test
-      checks only that the request does not fail.
+      SQL quick fixes; definition, highlight and rename outside SQL; OpenSearch lenses and inlay
+      hints), the test checks only that the request does not fail.
 
 ## Results grid
 

@@ -107,7 +107,8 @@ export function parseMessage(value: unknown): PanelMessage | undefined {
 
 /** `totalRows` null means unknown: the returned count never stands in for it. */
 export function summary(result: RunResult): string {
-  const {returnedRows, totalRows, truncated, effectiveRowCap, itemsScanned, elapsedMs} = result;
+  const {returnedRows, totalRows, truncated, effectiveRowCap, estimates, itemsScanned, elapsedMs} =
+    result;
   const parts = [
     totalRows === null
       ? `${returnedRows} ${returnedRows === 1 ? 'row' : 'rows'}`
@@ -120,6 +121,7 @@ export function summary(result: RunResult): string {
         : `limited to ${effectiveRowCap} rows`
     );
   }
+  if (estimates?.length) parts.push('estimated values');
   if (itemsScanned !== undefined) parts.push(`${itemsScanned} items scanned`);
   parts.push(`${elapsedMs} ms`);
   return parts.join(' · ');

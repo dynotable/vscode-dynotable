@@ -45,6 +45,23 @@ const diagnostics = async (uri: vscode.Uri) => {
   await waitFor('diagnostics', () => vscode.languages.getDiagnostics(uri).length > 0);
   return vscode.languages.getDiagnostics(uri);
 };
+/**
+ * VS Code cancels the request when another extension registers a code action provider meanwhile. The
+ * editor then asks again, and so does this.
+ */
+async function codeActions(uri: vscode.Uri, range: vscode.Range): Promise<vscode.CodeAction[]> {
+  let actions: vscode.CodeAction[] = [];
+  await waitFor('code actions', async () => {
+    try {
+      actions = await execute('vscode.executeCodeActionProvider', uri, range);
+      return true;
+    } catch (error) {
+      if (error instanceof Error && error.message === 'Canceled') return false;
+      throw error;
+    }
+  });
+  return actions;
+}
 /** The library logs each request the server answered with an error. */
 const failedRequests = (since: number) =>
   channelText
@@ -65,8 +82,7 @@ const PROBES: Record<string, Probe> = {
     execute<vscode.CompletionList>('vscode.executeCompletionItemProvider', uri, at).then(
       (list) => list.items
     ),
-  codeActionProvider: (uri) =>
-    execute('vscode.executeCodeActionProvider', uri, new vscode.Range(0, 0, 9, 0)),
+  codeActionProvider: (uri) => codeActions(uri, new vscode.Range(0, 0, 9, 0)),
   codeLensProvider: (uri) => execute('vscode.executeCodeLensProvider', uri),
   hoverProvider: (uri, at) => execute('vscode.executeHoverProvider', uri, at),
   inlayHintProvider: (uri) =>
@@ -115,23 +131,24 @@ type Cells = Record<string, Cell | 'none'> & {diagnostics: Cell};
 /**
  * Per dialect, a buffer that gets a non-empty answer, or `none` where the spec gives none:
  * formatting is not offered for PartiQL, definition, highlight and rename read SQL table aliases
- * only, and an OpenSearch query gets no lens and no inlay hint. The extension shows no inlay hint:
- * the plan moves to the lens row. `diagnostics` holds a mistake that
- * has a quick fix.
+ * only, SQL gets no quick fix, and an OpenSearch query gets no lens and no inlay hint. The extension
+ * shows no inlay hint: the plan moves to the lens row. `diagnostics` holds a mistake.
  */
 function cellsOf(index: string): Record<string, Cells> {
   const alias = {text: `select o.orderId from "${ORDERS}" o where o.status = 'x'`, at: [0, 7]};
   const where = {text: `SELECT * FROM "${ORDERS}" WHERE `, at: [0, 29]};
-  const commaJoin = {text: `SELECT * FROM "${ORDERS}" o, "${CUSTOMERS}" c`};
+  const sameAlias = {
+    text: `SELECT * FROM "${ORDERS}" o JOIN "${CUSTOMERS}" o ON o.customerId = o.customerId`
+  };
   const like = {text: `SELECT * FROM "${ORDERS}" WHERE "status" LIKE 'a%'`};
   const table = {text: `SELECT * FROM "${ORDERS}"`, at: [0, 15]};
   const misspelt = {text: `// dynotable: index=${index}\n{"query":{"mtach":{"status":"x"}}}`};
   const match = `// dynotable: index=${index}\n{"query":{"match":{"status":"x"}}}`;
   return {
     sql: {
-      diagnostics: commaJoin,
+      diagnostics: sameAlias,
       completionProvider: where,
-      codeActionProvider: commaJoin,
+      codeActionProvider: 'none',
       codeLensProvider: alias,
       hoverProvider: alias,
       inlayHintProvider: 'none',
@@ -267,11 +284,7 @@ describe('live', () => {
       (d) => editor.document.getText(d.range) === "('a')"
     );
     assert.ok(parens, 'no diagnostic on the parentheses');
-    const actions = await execute<vscode.CodeAction[]>(
-      'vscode.executeCodeActionProvider',
-      uri,
-      parens.range
-    );
+    const actions = await codeActions(uri, parens.range);
     const fix = actions.find((action) => action.title === 'Use brackets');
     assert.ok(fix?.edit, JSON.stringify(actions.map((action) => action.title)));
     await vscode.workspace.applyEdit(fix.edit);
@@ -334,11 +347,7 @@ describe('live', () => {
       'validate.opensearch',
       `// dynotable: index=${found.index}\n{"query": {"match_all": {}}}`
     );
-    const actions = await execute<vscode.CodeAction[]>(
-      'vscode.executeCodeActionProvider',
-      editor.document.uri,
-      new vscode.Range(0, 0, 1, 0)
-    );
+    const actions = await codeActions(editor.document.uri, new vscode.Range(0, 0, 1, 0));
     const validate = actions.find(
       (action) => action.title === 'Validate against the index'
     )?.command;

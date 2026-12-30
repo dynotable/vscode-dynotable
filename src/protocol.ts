@@ -65,6 +65,12 @@ export interface RunResult {
   elapsedMs: number;
   executedStatement: string;
   effectiveRowCap: number;
+  /** `partial` when a computed number may not be exact. */
+  exactness?: 'exact' | 'partial';
+  partialReason?: string;
+  /** The kinds of server estimate in the rows. */
+  estimates?: string[];
+  downloadReason?: string;
 }
 
 export interface ProfileRow {
@@ -251,7 +257,13 @@ export const runResultSchema = object<RunResult>(
     executedStatement: str,
     effectiveRowCap: num
   },
-  {itemsScanned: num}
+  {
+    itemsScanned: num,
+    exactness: oneOf(['exact', 'partial']),
+    partialReason: str,
+    estimates: arrayOf(str),
+    downloadReason: str
+  }
 );
 
 export const profileListSchema = arrayOf(
