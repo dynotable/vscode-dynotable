@@ -158,6 +158,9 @@ See [Activation](https://dynotable.com/docs/activation) for the licence states.
 | `dynotable.appPath`     | empty                    | The path of the DynoTable app. Set it when the app is not in its standard location. |
 | `dynotable.userDataDir` | empty                    | The app's user data directory. When set, the extension does not start the app.      |
 
+VS Code reads `dynotable.appPath` and `dynotable.userDataDir` only from the user settings on your
+computer. They apply to all VS Code profiles and do not sync to other computers.
+
 ## Privacy
 
 The extension connects only to the DynoTable app on your computer (`127.0.0.1`). It reads the
