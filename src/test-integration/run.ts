@@ -131,7 +131,7 @@ async function main(): Promise<void> {
       )
     : '';
   const app = mode === 'launcher' ? liveAppPath() : '';
-  // A machine-scope setting: VS Code reads it from user settings only.
+  // An application-scope setting: VS Code reads it from user settings only.
   const userSettings = {
     fake: undefined,
     live: undefined,
