@@ -27,6 +27,18 @@ describe('editor commands', () => {
     await waitFor('didOpen of the New query buffer', () => fake.opened(document.uri.toString()));
   });
 
+  // VS Code saves a named untitled document without a dialog, and a name alone means the disk root.
+  it('Save writes a New query into the project folder, and the next one does not take its name', async () => {
+    quickPicks.answer = 'PartiQL';
+    await vscode.commands.executeCommand('dynotable.newQuery');
+    const saved = await vscode.workspace.save(active().uri);
+    assert.equal(saved?.fsPath, join(workspace, 'Query-1.partiql'));
+
+    await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+    await vscode.commands.executeCommand('dynotable.newQuery');
+    assert.equal(active().uri.path, vscode.Uri.file(join(workspace, 'Query-2.partiql')).path);
+  });
+
   it('attaching a file writes its folder sqlFiles, and the restarted client opens it', async () => {
     await waitForStatus('connected');
     const path = join(workspace, 'report.sql');
