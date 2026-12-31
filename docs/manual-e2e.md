@@ -25,8 +25,8 @@ Record:
 - VS Code version: \_\_\_\_
 - OS: \_\_\_\_
 
-Windows is not verified. On Linux, only [Remote projects](#remote-projects) is verified. Say so in the
-release notes until someone runs this list there.
+Nobody has run this list on Windows. On Linux, only [Remote projects](#remote-projects) was run. Do not
+write "tested" for the other setups in the release notes.
 
 ## Setup
 

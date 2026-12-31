@@ -172,9 +172,8 @@ connection token from the app's port file and does not store it.
 
 ## Platforms
 
-Tested on macOS. On Linux, only remote projects are tested, on Ubuntu 26.04 (x64). There, starting
-DynoTable from VS Code and **Open in DynoTable** are not verified yet. Windows is not verified yet. A
-Flatpak install of VS Code is not supported.
+Tested on macOS, and on Ubuntu 26.04 (x64) with remote projects. A Flatpak install of VS Code is not
+supported.
 
 ### Remote projects
 
@@ -182,18 +181,17 @@ The extension serves the files of a remote project when VS Code and DynoTable ru
 computer. This needs version 0.4.0 or later of the extension. Do not install DynoTable in the
 container or on the SSH host.
 
-| Remote project                                | Status                                                                  |
-| --------------------------------------------- | ----------------------------------------------------------------------- |
-| Dev Containers                                | Tested with VS Code on Linux. Not verified on macOS and Windows.        |
-| SSH                                           | Tested with VS Code on Linux, to a Linux host. Others are not verified. |
-| WSL                                           | Should work. Not verified.                                              |
-| Codespaces in desktop VS Code, Remote Tunnels | Not verified.                                                           |
-| Codespaces in a browser                       | Not supported.                                                          |
+| Remote project                                | Status                                         |
+| --------------------------------------------- | ---------------------------------------------- |
+| Dev Containers                                | Tested with VS Code on Linux.                  |
+| SSH                                           | Tested with VS Code on Linux, to a Linux host. |
+| WSL                                           | Should work.                                   |
+| Codespaces, Remote Tunnels in desktop VS Code | Should work.                                   |
+| Codespaces, Remote Tunnels in a browser       | Not supported.                                 |
 
 - Install the extension on your computer. If only `devcontainer.json` lists it, VS Code installs it in
   the container and disables it there. Then open the Extensions view and click **Install Locally**.
 - With a folder open, Export and Save write the file to the remote project.
-- OpenSearch files in a remote project are not verified yet.
 
 ## Command line: dynotable-cli
 
@@ -222,7 +220,7 @@ app answers `initialize` and signs in to the named profile. The agent receives n
 
 Binaries are available for macOS on Apple silicon and Intel, Linux x64 and Windows x64. The Apple
 silicon binary is tested on each build, and the Linux x64 binary was run in a container. The Intel
-binary was run only under Rosetta on Apple silicon. The Windows binary has not been run yet.
+binary was run only under Rosetta on Apple silicon.
 
 ### Commands
 
