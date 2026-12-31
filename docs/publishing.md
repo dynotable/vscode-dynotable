@@ -22,7 +22,8 @@ Preconditions:
   is on;
 - an offline profile on DynamoDB Local with the tables `orders` (with `customerId`, `orderId` and
   `status`) and `customers`, a table large enough that a run is still in flight when its cancel
-  arrives, and a table whose items hold string, number and binary Sets, also inside a map;
+  arrives, and a table whose items hold string, number and binary Sets, also inside a map. The Set
+  table holds one or two items, because the check asks for at most three rows;
 - OpenSearch with one seeded index;
 - more than one profile in the roster, and no app window open on the profile under test;
 - a profile that is not available to agents. It can be the profile under test;
